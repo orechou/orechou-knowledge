@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import TopicList from '../../components/TopicList.astro';
+import { getTopics } from '../../lib/content';
+
+const topics = await getTopics();
+---
+
+<Base title="专题目录">
+  <header class="page-title"><h1>专题目录</h1></header>
+  <TopicList topics={topics} />
+</Base>

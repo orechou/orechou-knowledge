@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { lessonPath } from '../lib/content';
+
+interface Props {
+  lessons: CollectionEntry<'lessons'>[];
+  currentId: string;
+}
+
+const { lessons, currentId } = Astro.props;
+---
+
+<nav aria-label="课程目录">
+  <ol class="chapter-list" role="list">
+    {lessons.map((lesson, index) => (
+      <li>
+        <a href={lessonPath(lesson)} aria-current={lesson.id === currentId ? 'page' : undefined}>
+          <span class="entry-meta" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          <span>{lesson.data.title}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>

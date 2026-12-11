@@ -1,0 +1,26 @@
+---
+import type { getTopics } from '../lib/content';
+import { topicPath } from '../lib/content';
+
+interface Props {
+  topics: Awaited<ReturnType<typeof getTopics>>;
+}
+
+const { topics } = Astro.props;
+---
+
+{topics.length ? (
+  <ul class="entry-list">
+    {topics.map(({ topic, lessons }) => (
+      <li>
+        <a class="entry topic-entry" href={topicPath(topic.id)}>
+          <span>
+            <span class="entry-title">{topic.data.title}</span>
+            <span class="entry-description">{topic.data.summary}</span>
+          </span>
+          <span class="entry-meta">{lessons.length} 篇课 <span aria-hidden="true">↗</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : <p class="empty">暂无已发布的专题。</p>}

@@ -1,0 +1,33 @@
+{
+  "name": "orechou-knowledge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": {
+    "fonts": "node scripts/build-fonts.mjs",
+    "predev": "pnpm run fonts",
+    "dev": "astro dev --host 127.0.0.1 --port 4325",
+    "precheck": "pnpm run fonts",
+    "check": "astro check",
+    "prebuild": "pnpm run fonts",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview --host 127.0.0.1 --port 4325",
+    "preview:worker": "pnpm run build && wrangler dev --ip 127.0.0.1",
+    "deploy": "pnpm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "astro": "^7.4.12"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/noto-serif-sc": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@types/node": "^26.6.6",
+    "pagefind": "1.6.0",
+    "subset-font": "^2.10.0",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.164.0"
+  }
+}

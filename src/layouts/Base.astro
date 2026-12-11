@@ -1,0 +1,64 @@
+---
+import '../styles/generated/fonts.css';
+import '../styles/kami.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  notFound?: boolean;
+  wide?: boolean;
+}
+
+const { title, description = 'OreChou 的个人知识库，收录课程和实践笔记。', notFound = false, wide = false } = Astro.props;
+const name = '奥力知识库';
+const pageTitle = title ? `${title} · ${name}` : name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const topicsActive = Astro.url.pathname.startsWith('/topics/');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4ed" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191917" media="(prefers-color-scheme: dark)" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <slot name="head" />
+    {notFound ? <meta name="robots" content="noindex,follow" /> : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:site_name" content={name} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+      </>
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <header class="frame masthead">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/brand/mark-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="/brand/mark-light.svg" width="34" height="34" alt="" />
+        </picture>
+        <span>{name}</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/topics/" aria-current={topicsActive ? (Astro.url.pathname === '/topics/' ? 'page' : 'location') : undefined}>专题</a>
+        <a href="/search/" aria-current={Astro.url.pathname === '/search/' ? 'page' : undefined}>搜索</a>
+        <a href="https://blog.orechou.com/">博客</a>
+      </nav>
+    </header>
+    <main id="main" class:list={['frame', { 'frame-wide': wide }]}>
+      <slot />
+    </main>
+    <footer class="frame site-footer">
+      <a href="https://orechou.com/">OreChou</a>
+      <a href="https://github.com/orechou">GitHub</a>
+    </footer>
+  </body>
+</html>

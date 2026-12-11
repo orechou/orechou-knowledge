@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="搜索" description="搜索奥力知识库的课程正文。">
+  {!import.meta.env.DEV && <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />}
+  <header class="page-title"><h1>搜索</h1></header>
+  <section class="search-section" aria-label="搜索课程正文">
+    {import.meta.env.DEV ? (
+      <p>索引在构建时生成。运行 <code>pnpm build</code> 和 <code>pnpm preview</code> 后即可体验全文搜索。</p>
+    ) : (
+      <>
+        <div id="course-search"></div>
+        <p id="search-error" hidden>暂时无法加载搜索。<a href="/topics/">浏览专题目录</a></p>
+        <noscript><p>全文搜索需要 JavaScript。<a href="/topics/">浏览专题目录</a></p></noscript>
+        <script is:inline defer src="/pagefind/pagefind-ui.js"></script>
+        <script is:inline>
+          document.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.PagefindUI !== 'function') {
+              document.getElementById('search-error').hidden = false;
+              return;
+            }
+            new window.PagefindUI({
+              element: '#course-search',
+              showImages: false,
+              translations: {
+                placeholder: '搜索课程正文',
+                clear_search: '清除',
+                load_more: '加载更多',
+                search_label: '搜索课程正文',
+                zero_results: '没有找到与「[SEARCH_TERM]」匹配的课程。',
+                many_results: '为「[SEARCH_TERM]」找到 [COUNT] 篇课程',
+                one_result: '为「[SEARCH_TERM]」找到一篇课程',
+              },
+            });
+          });
+        </script>
+      </>
+    )}
+  </section>
+</Base>
