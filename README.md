@@ -37,6 +37,8 @@ pnpm preview
 
 ## Cloudflare 发布
 
-`wrangler.jsonc` 将 `dist/` 配置为 Cloudflare Workers Static Assets。在 Workers Builds 中连接独立仓库的 `main` 分支，使用 Node.js 24 和项目固定的 pnpm 版本。构建命令为 `pnpm build`，部署命令为 `pnpm exec wrangler deploy`。
+`wrangler.jsonc` 将 `dist/` 配置为 Cloudflare Workers Static Assets，并声明自定义域名 `knowledge.orechou.com`。本地登录 Wrangler 后可运行 `pnpm deploy`。
 
-先在 `workers.dev` 地址检查课程导航、全文搜索和 404，再从 **Domains & Routes → Custom Domain** 绑定 `knowledge.orechou.com`。
+要启用推送后自动部署，在 Workers Builds 中连接仓库的 `main` 分支，使用 Node.js 24 和项目固定的 pnpm 版本。构建命令为 `pnpm build`，部署命令为 `pnpm exec wrangler deploy`。
+
+部署后检查首页、文章、全文搜索和 404。[正式域名](https://knowledge.orechou.com/)和 [Workers 地址](https://orechou-knowledge.orechou.workers.dev/)均可用于验证。
