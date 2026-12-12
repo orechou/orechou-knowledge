@@ -1,0 +1,20 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const firstLevel = Math.min(...headings.map(({ depth }) => depth));
+---
+
+<nav class="article-outline" aria-label="本页目录">
+  <ul role="list">
+    {headings.map(({ slug, text, depth }) => (
+      <li data-depth={depth} style={`--outline-indent: ${Math.min(depth - firstLevel, 3)}`}>
+        <a href={`#${slug}`}>{text}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

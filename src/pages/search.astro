@@ -4,8 +4,8 @@ import Base from '../layouts/Base.astro';
 
 <Base title="搜索" description="搜索奥力知识库的课程正文。">
   {!import.meta.env.DEV && <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />}
-  <header class="page-title"><h1>搜索</h1></header>
-  <section class="search-section" aria-label="搜索课程正文">
+  <header class="page-title reading-content"><h1>搜索</h1></header>
+  <section class="search-section reading-content" aria-label="搜索课程正文">
     {import.meta.env.DEV ? (
       <p>索引在构建时生成。运行 <code>pnpm build</code> 和 <code>pnpm preview</code> 后即可体验全文搜索。</p>
     ) : (

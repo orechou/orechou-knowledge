@@ -1,0 +1,82 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import ArticleOutline from '../../../components/ArticleOutline.astro';
+import Library from '../../../layouts/Library.astro';
+import { articleHeading, articlePath, getLibrary, topicPath, type LibraryData } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const library = await getLibrary();
+  return library.topics.flatMap(({ topic, articles }) => articles.flatMap((article) => {
+    const slug = article.id.slice(topic.id.length + 1);
+    const props = { topic, articles, article, library };
+    const path = { params: { topic: topic.id, article: slug }, props };
+    const aliases = [...new Set(article.data.legacySlugs)]
+      .filter((alias) => alias !== slug)
+      .map((alias) => ({
+        params: { topic: topic.id, article: alias },
+        props: { ...props, redirect: true },
+      }));
+
+    return [path, ...aliases];
+  }));
+}
+
+interface Props {
+  topic: CollectionEntry<'topics'>;
+  articles: CollectionEntry<'articles'>[];
+  article: CollectionEntry<'articles'>;
+  library: LibraryData;
+  redirect?: boolean;
+}
+
+const { topic, articles, article, library, redirect } = Astro.props;
+if (redirect) return Astro.redirect(articlePath(article), 301);
+
+const { Content, headings } = await render(article);
+const heading = articleHeading(article, topic.data.title);
+const sections = headings.filter(({ depth }) => depth > 1);
+const chapter = articles.findIndex(({ id }) => id === article.id);
+const neighbours = [
+  { article: articles[chapter - 1], rel: 'prev', label: '← 上一篇' },
+  { article: articles[chapter + 1], rel: 'next', label: '下一篇 →' },
+];
+---
+
+<Library title={article.data.title} description={article.data.summary} {library} currentTopic={topic.id} currentArticle={article.id} headings={sections}>
+  <article class:list={{ 'series-article': heading.series }} data-pagefind-body>
+    <header class="page-title">
+      <nav class="breadcrumbs" aria-label="当前位置" data-pagefind-ignore>
+        <a href="/topics/">专题</a><span aria-hidden="true">/</span>
+        <a href={topicPath(topic.id)}>{topic.data.title}</a>
+        {!heading.series && <><span aria-hidden="true">/</span><span>第 {chapter + 1} 篇</span></>}
+      </nav>
+      <h1 data-pagefind-meta={`title:${article.data.title}`}>
+        {heading.series && <><span class="lesson-series">{heading.series}</span>{' '}</>}
+        {heading.title}
+      </h1>
+      <p class="page-summary">{article.data.summary}</p>
+    </header>
+    {sections.length > 0 && (
+      <details class="toc outline-disclosure" data-pagefind-ignore>
+        <summary>本页目录</summary>
+        <ArticleOutline headings={sections} />
+      </details>
+    )}
+    <div class="prose lesson-body"><Content /></div>
+  </article>
+  {neighbours.some(({ article }) => article) && (
+    <nav class="lesson-neighbours" aria-label="相邻文章">
+      {neighbours.map(({ article: neighbour, rel, label }) => {
+        if (!neighbour) return null;
+        const { number, title } = articleHeading(neighbour, topic.data.title);
+
+        return (
+          <a rel={rel} href={articlePath(neighbour)}>
+            <span class="lesson-neighbour-label">{label}</span>
+            <span class="lesson-neighbour-title">{number ? `${number} ${title}` : title}</span>
+          </a>
+        );
+      })}
+    </nav>
+  )}
+</Library>

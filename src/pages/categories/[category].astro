@@ -1,0 +1,46 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import ArticleOutline from '../../components/ArticleOutline.astro';
+import TopicList from '../../components/TopicList.astro';
+import Library from '../../layouts/Library.astro';
+import { getLibrary, type LibraryData, type TopicDirectory } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const library = await getLibrary();
+  return library.groups.flatMap(({ category, topics }) => category ? [{
+    params: { category: category.id },
+    props: { category, topics, library },
+  }] : []);
+}
+
+interface Props {
+  category: CollectionEntry<'categories'>;
+  topics: TopicDirectory;
+  library: LibraryData;
+}
+
+const { category, topics, library } = Astro.props;
+const { title } = category.data;
+const { Content, headings } = await render(category);
+const sections = headings.filter(({ depth }) => depth > 1);
+---
+
+<Library {title} {library} currentCategory={category.id} headings={sections}>
+  <article data-pagefind-body>
+    <header class="page-title">
+      <nav class="breadcrumbs" aria-label="当前位置" data-pagefind-ignore><a href="/topics/">专题目录</a></nav>
+      <h1 data-pagefind-meta={`title:${title}`}>{title}</h1>
+    </header>
+    {sections.length > 0 && (
+      <details class="toc outline-disclosure" data-pagefind-ignore>
+        <summary>本页目录</summary>
+        <ArticleOutline headings={sections} />
+      </details>
+    )}
+    {category.body?.trim() && <div class="prose topic-intro"><Content /></div>}
+  </article>
+  <section class="index-section" aria-labelledby="category-topics">
+    <h2 class="section-title" id="category-topics">专题目录</h2>
+    <TopicList {topics} />
+  </section>
+</Library>

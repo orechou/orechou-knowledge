@@ -1,48 +1,53 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
-import Base from '../../../layouts/Base.astro';
-import { getTopics, lessonPath } from '../../../lib/content';
+import Library from '../../../layouts/Library.astro';
+import { articleHeading, articlePath, getLibrary, type LibraryData } from '../../../lib/content';
 
 export async function getStaticPaths() {
-  return (await getTopics()).map(({ topic, lessons }) => ({
+  const library = await getLibrary();
+  return library.topics.map(({ topic, articles }) => ({
     params: { topic: topic.id },
-    props: { topic, lessons },
+    props: { topic, articles, library },
   }));
 }
 
 interface Props {
   topic: CollectionEntry<'topics'>;
-  lessons: CollectionEntry<'lessons'>[];
+  articles: CollectionEntry<'articles'>[];
+  library: LibraryData;
 }
 
-const { topic, lessons } = Astro.props;
+const { topic, articles, library } = Astro.props;
 const { Content } = await render(topic);
 ---
 
-<Base title={topic.data.title} description={topic.data.summary}>
+<Library title={topic.data.title} description={topic.data.summary} {library} currentTopic={topic.id}>
   <header class="page-title">
     <nav class="breadcrumbs" aria-label="当前位置"><a href="/topics/">专题目录</a></nav>
     <h1>{topic.data.title}</h1>
-    <p>{topic.data.summary}</p>
+    <p class="page-summary">{topic.data.summary}</p>
   </header>
   <div class="prose topic-intro"><Content /></div>
-  <section class="index-section" aria-labelledby="lessons-heading">
-    <h2 class="section-title" id="lessons-heading">课程目录</h2>
-    {lessons.length ? (
+  <section class="index-section" aria-labelledby="articles-heading">
+    <h2 class="section-title" id="articles-heading">文章目录</h2>
+    {articles.length ? (
       <ol class="entry-list" role="list">
-        {lessons.map((lesson, index) => (
-          <li>
-            <a class="entry lesson-entry" href={lessonPath(lesson)}>
-              <span class="entry-meta" aria-label={`第 ${index + 1} 课`}>{String(index + 1).padStart(2, '0')}</span>
-              <span>
-                <span class="entry-title">{lesson.data.title}</span>
-                <span class="entry-description">{lesson.data.summary}</span>
-              </span>
-              <span class="entry-meta entry-arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        ))}
+        {articles.map((article, index) => {
+          const heading = articleHeading(article, topic.data.title);
+          return (
+            <li>
+              <a class="entry lesson-entry" href={articlePath(article)}>
+                <span class="entry-meta" aria-label={`第 ${heading.number ?? index + 1} 篇`}>{heading.number ?? String(index + 1).padStart(2, '0')}</span>
+                <span>
+                  <span class="entry-title">{heading.title}</span>
+                  <span class="entry-description">{article.data.summary}</span>
+                </span>
+                <span class="entry-meta entry-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          );
+        })}
       </ol>
-    ) : <p class="empty">这个专题还没有发布课程。</p>}
+    ) : <p class="empty">这个专题还没有发布文章。</p>}
   </section>
-</Base>
+</Library>

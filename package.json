@@ -5,6 +5,9 @@
   "type": "module",
   "packageManager": "pnpm@12.28.0",
   "engines": { "node": ">=22.23.4" },
+  "devEngines": {
+    "runtime": { "name": "node", "version": "24.24.0", "onFail": "download" }
+  },
   "scripts": {
     "fonts": "node scripts/build-fonts.mjs",
     "predev": "pnpm run fonts",

@@ -1,12 +1,30 @@
+# Dependencies, caches, and build output
 /node_modules/
+/.pnpm-store/
 /dist/
 /.astro/
-/.wrangler/
 /src/styles/generated/
-/.playwright-cli/
-.DS_Store
-*.log
+
+# Local Cloudflare state and credentials
+/.wrangler/
 .env
 .env.*
+!/.env.example
 .dev.vars
 .dev.vars.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local previews and test output
+/.playwright-cli/
+/output/playwright/
+/playwright-report/
+/test-results/
+/coverage/
+*.log
+
+# macOS metadata
+.DS_Store

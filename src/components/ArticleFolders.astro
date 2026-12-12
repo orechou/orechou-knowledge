@@ -1,0 +1,79 @@
+---
+import { articleHeading, articlePath, categoryPath, topicPath, type CategoryGroup } from '../lib/content';
+
+interface Props {
+  label: string;
+  groups: CategoryGroup[];
+  currentCategory?: string;
+  currentTopic?: string;
+  currentArticle?: string;
+}
+
+const { label, groups, currentCategory, currentTopic, currentArticle } = Astro.props;
+const firstTopic = groups.find(({ topics }) => topics.length > 0)?.topics[0]?.topic.id;
+const openTopic = currentCategory ? undefined : currentTopic ?? firstTopic;
+---
+
+<nav class="article-folders" aria-label={label}>
+  {groups.length ? (
+    <ul class="folder-groups" role="list">
+      {groups.map(({ category, title, topics, count }) => {
+        const isCurrent = category !== undefined && category.id === currentCategory;
+        const isOpen = isCurrent || topics.some(({ topic }) => topic.id === openTopic);
+
+        return (
+          <li class:list={['folder-category', { 'has-topics': topics.length > 0 }]}>
+            {category && (
+              <a class="folder-category-link" href={categoryPath(category.id)} aria-current={isCurrent ? 'page' : undefined}>
+                <span class="folder-name" title={title}>{title}</span>
+                <span class="folder-count" aria-hidden="true">{count}</span>
+              </a>
+            )}
+            {topics.length > 0 && (
+              <details class="article-folder" open={isOpen}>
+                {category ? (
+                  <summary class="folder-category-toggle" aria-label={`${title}的专题`} title={`${title}的专题`}></summary>
+                ) : (
+                  <summary>
+                    <span class="folder-name" title={title}>{title}</span>
+                    <span class="folder-count" aria-hidden="true">{count}</span>
+                  </summary>
+                )}
+                <ul class="folder-topics" role="list">
+                  {topics.map(({ topic, articles }) => (
+                    <li>
+                      <details class="article-folder folder-topic" open={topic.id === openTopic}>
+                        <summary>
+                          <span class="folder-name" title={topic.data.title}>{topic.data.title}</span>
+                          <span class="folder-count" aria-hidden="true">{articles.length}</span>
+                        </summary>
+                        <ul class="folder-articles" role="list">
+                          <li>
+                            <a class="folder-overview" href={topicPath(topic.id)} aria-current={topic.id === currentTopic && !currentArticle ? 'page' : undefined}>
+                              专题介绍
+                            </a>
+                          </li>
+                          {articles.map((article) => {
+                            const heading = articleHeading(article, topic.data.title);
+                            return (
+                              <li>
+                                <a class="folder-article" href={articlePath(article)} title={article.data.title} aria-current={article.id === currentArticle ? 'page' : undefined}>
+                                  {heading.number && <><span class="folder-chapter">{heading.number}</span>{' '}</>}
+                                  {heading.title}
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  ) : <p class="empty">暂无已发布的专题。</p>}
+</nav>

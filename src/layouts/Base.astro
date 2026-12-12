@@ -6,14 +6,14 @@ interface Props {
   title?: string;
   description?: string;
   notFound?: boolean;
-  wide?: boolean;
+  skipTarget?: string;
 }
 
-const { title, description = 'OreChou 的个人知识库，收录课程和实践笔记。', notFound = false, wide = false } = Astro.props;
+const { title, description = 'OreChou 的个人知识库，收录课程和实践笔记。', notFound = false, skipTarget = 'main' } = Astro.props;
 const name = '奥力知识库';
 const pageTitle = title ? `${title} · ${name}` : name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const topicsActive = Astro.url.pathname.startsWith('/topics/');
+const topicsActive = Astro.url.pathname.startsWith('/topics/') || Astro.url.pathname.startsWith('/categories/');
 ---
 
 <!doctype html>
@@ -38,12 +38,12 @@ const topicsActive = Astro.url.pathname.startsWith('/topics/');
     )}
   </head>
   <body>
-    <a class="skip-link" href="#main">跳到主要内容</a>
+    <a class="skip-link" href={`#${skipTarget}`}>跳到主要内容</a>
     <header class="frame masthead">
       <a class="brand" href="/">
         <picture>
           <source srcset="/brand/mark-dark.svg" media="(prefers-color-scheme: dark)" />
-          <img src="/brand/mark-light.svg" width="34" height="34" alt="" />
+          <img src="/brand/mark-light.svg" width="28" height="28" alt="" />
         </picture>
         <span>{name}</span>
       </a>
@@ -53,12 +53,54 @@ const topicsActive = Astro.url.pathname.startsWith('/topics/');
         <a href="https://blog.orechou.com/">博客</a>
       </nav>
     </header>
-    <main id="main" class:list={['frame', { 'frame-wide': wide }]}>
+    <main id="main" tabindex="-1" class="frame">
       <slot />
     </main>
     <footer class="frame site-footer">
       <a href="https://orechou.com/">OreChou</a>
       <a href="https://github.com/orechou">GitHub</a>
     </footer>
+    <script is:inline>
+      // 与 Kami 主题一致：把拉丁字母与数字包进 .kami-latin，做光学对齐。
+      if (document.documentElement.lang.startsWith('zh')) {
+        const latinRun = /([\p{Script=Latin}\p{Nd}\p{Sc}](?:[\p{Script=Latin}\p{Nd}\p{Sc}\p{M}]|[.,:/+-](?=[\p{Script=Latin}\p{Nd}]))*[%+]*)/u;
+        const excluded = '.kami-latin, [contenteditable], code, pre, kbd, samp, sub, sup, ruby, svg, math, script, style, noscript, select, textarea';
+
+        const alignText = (container) => {
+          const nodes = [];
+          if (container.nodeType === Node.TEXT_NODE) {
+            nodes.push(container);
+          } else if (container.nodeType === Node.ELEMENT_NODE) {
+            const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+          }
+
+          for (const node of nodes) {
+            if (!node.parentElement || !latinRun.test(node.data) || node.parentElement.closest(excluded)) continue;
+            const fragment = document.createDocumentFragment();
+            for (const [index, text] of node.data.split(latinRun).entries()) {
+              if (index % 2 === 1) {
+                const span = document.createElement('span');
+                span.className = 'kami-latin';
+                span.textContent = text;
+                fragment.append(span);
+              } else if (text) {
+                fragment.append(text);
+              }
+            }
+            node.replaceWith(fragment);
+          }
+        };
+
+        alignText(document.body);
+        new MutationObserver((records) => {
+          for (const { addedNodes } of records) {
+            for (const node of addedNodes) {
+              if (node.isConnected) alignText(node);
+            }
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+    </script>
   </body>
 </html>

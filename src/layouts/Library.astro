@@ -1,0 +1,53 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import ArticleFolders from '../components/ArticleFolders.astro';
+import ArticleOutline from '../components/ArticleOutline.astro';
+import type { LibraryData } from '../lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  library: LibraryData;
+  currentCategory?: string;
+  currentTopic?: string;
+  currentArticle?: string;
+  headings?: MarkdownHeading[];
+}
+
+const { title, description, library, currentCategory, currentTopic, currentArticle, headings = [] } = Astro.props;
+const { groups } = library;
+const indexLabel = '知识索引';
+---
+
+<Base {title} {description} skipTarget="reading-content">
+  <div class:list={['reading-layout', { 'has-outline': headings.length > 0 }]}>
+    <aside class="library-rail folders-rail" aria-label={indexLabel}>
+      <details class="rail-content" open>
+        <summary class="rail-toggle" title={indexLabel}>
+          <span class="rail-title">{indexLabel}</span>
+        </summary>
+        <ArticleFolders {groups} {currentCategory} {currentTopic} {currentArticle} label={indexLabel} />
+      </details>
+    </aside>
+
+    <div class="reading-content" id="reading-content" tabindex="-1">
+      <details class="toc folders-disclosure">
+        <summary>{indexLabel}</summary>
+        <ArticleFolders {groups} {currentCategory} {currentTopic} {currentArticle} label={indexLabel} />
+      </details>
+      <slot />
+    </div>
+
+    {headings.length > 0 && (
+      <aside class="library-rail outline-rail" aria-label="本页目录">
+        <details class="rail-content" open>
+          <summary class="rail-toggle" title="本页目录">
+            <span class="rail-title">本页目录</span>
+          </summary>
+          <ArticleOutline {headings} />
+        </details>
+      </aside>
+    )}
+  </div>
+</Base>

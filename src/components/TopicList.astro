@@ -1,9 +1,8 @@
 ---
-import type { getTopics } from '../lib/content';
-import { topicPath } from '../lib/content';
+import { topicPath, type TopicDirectory } from '../lib/content';
 
 interface Props {
-  topics: Awaited<ReturnType<typeof getTopics>>;
+  topics: TopicDirectory;
 }
 
 const { topics } = Astro.props;
@@ -11,14 +10,14 @@ const { topics } = Astro.props;
 
 {topics.length ? (
   <ul class="entry-list">
-    {topics.map(({ topic, lessons }) => (
+    {topics.map(({ topic, articles }) => (
       <li>
         <a class="entry topic-entry" href={topicPath(topic.id)}>
           <span>
             <span class="entry-title">{topic.data.title}</span>
             <span class="entry-description">{topic.data.summary}</span>
           </span>
-          <span class="entry-meta">{lessons.length} 篇课 <span aria-hidden="true">↗</span></span>
+          <span class="entry-meta">{articles.length} 篇 <span aria-hidden="true">↗</span></span>
         </a>
       </li>
     ))}

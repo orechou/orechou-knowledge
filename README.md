@@ -4,7 +4,7 @@ OreChou 的个人课程和实践笔记。使用 Astro 静态构建、Markdown �
 
 ## 本地开发
 
-使用 Node.js 24 和 `package.json` 中固定的 pnpm 版本。
+使用 `package.json` 中固定的 pnpm 版本。`pnpm install` 会安装项目使用的 Node.js 24，后续的开发、构建和预览命令会自动使用该运行时。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -19,15 +19,21 @@ pnpm build
 pnpm preview
 ```
 
-在 macOS 上，如果内置 Node 无法加载 Rolldown，改用本机安装的 Node.js 24 再执行构建。例如 Homebrew 安装的 Node.js 可用 `PATH="$(brew --prefix node@24)/bin:$PATH" pnpm build`。
+如果在 macOS 上从旧版本更新后遇到 Rolldown 的 `Cannot find native binding`，先运行 `pnpm install --frozen-lockfile` 更新本地运行时，再执行 `pnpm preview`。
 
-## 写专题和课程
+## 写分类、专题和文章
 
-- `src/content/topics/` 下每个 Markdown 文件对应一个专题。`title`、`summary` 和 `order` 分别控制标题、简介和专题排序。
-- `src/content/lessons/` 下一课一个 Markdown 文件。`topic` 填专题文件名去掉 `.md` 的部分。`order` 在同一个专题内唯一，决定显示顺序与上／下一课链接。正文用二级标题划分章节。
-- 设置 `draft: true` 可将专题或课程排除在页面和搜索索引之外。草稿文件仍存在于仓库中。
+- `src/content/categories/` 下每个 Markdown 文件对应左侧索引的一级分类。`title` 是分类名称，`order` 决定分类顺序。在文件头的第二条 `---` 下方写分类正文。点击分类名称会打开 `/categories/<文件名>/`，显示正文和自动生成的专题目录。
+- `src/content/articles/<专题>/index.md` 是专题介绍。目录名用于专题网址。`category` 对应分类文件名去掉 `.md` 的部分，省略时归入「其他专题」。`title`、`summary` 和 `order` 分别控制标题、简介和专题排序。
+- 同目录下的其他 `.md` 文件是文章。网址为 `/topics/<专题>/<文件名>/`，文件名省略 `.md`。`order` 在同一个专题内唯一，决定显示顺序和上一篇、下一篇的链接。使用带编号的文件名时，编号从 `01` 开始，与 `order` 对应。已有旧地址的文章用 `legacySlugs` 列出原文件名或网址的最后一段。正文用二级标题划分章节。
+- 设置 `draft: true` 可将分类、专题或文章排除在页面和搜索索引之外。分类设为草稿时，下面的专题和文章也会隐藏。
 
-「个人 Agent 工作流」包含三篇示例课。品牌图标来自 `orechou-site`。[字体许可](public/font-license.txt)随站提供。中文字体子集会在开发、检查和构建开始时生成。开发中加入新汉字后，可运行 `pnpm fonts` 更新子集。
+「硅基世界」分类下有两个专题。
+
+- `agent-engineering`（Agent 工程和编程基础）收录 13 篇文章。专题介绍记录了阅读路线和来源。
+- `llm-fundamentals`（大模型基础）：14 篇正课和 1 篇 DeepSeek-R1 案例。原书插图存放在 `public/figures/llm-fundamentals/`，练习资料存放在 `public/materials/llm-fundamentals/`。
+
+品牌图标来自 `orechou-site`。[字体许可](public/font-license.txt)随站提供。中文字体子集会在开发、检查和构建开始时生成。开发中加入新汉字后，可运行 `pnpm fonts` 更新子集。
 
 ## Cloudflare 发布
 

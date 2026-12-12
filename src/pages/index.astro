@@ -1,18 +1,18 @@
 ---
-import Base from '../layouts/Base.astro';
+import Library from '../layouts/Library.astro';
 import TopicList from '../components/TopicList.astro';
-import { getTopics } from '../lib/content';
+import { getLibrary } from '../lib/content';
 
-const topics = await getTopics();
+const library = await getLibrary();
 ---
 
-<Base>
+<Library {library}>
   <header class="page-title home-title">
     <h1>奥力知识库</h1>
     <p>我把做过的实验和学到的方法整理成可以按顺序练习的课程。</p>
   </header>
   <section class="index-section" aria-labelledby="topics-heading">
     <h2 id="topics-heading" class="section-title">专题目录</h2>
-    <TopicList topics={topics} />
+    <TopicList topics={library.topics} />
   </section>
-</Base>
+</Library>
